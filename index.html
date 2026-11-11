@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17131d"><title>GroundPick Lab — language-grounded object picking</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">G<span>·</span></span><span>GroundPick <small>LAB / 01</small></span></a><span class="offline"><i></i> LOCAL SIMULATION</span></header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">ROBOTICS · LANGUAGE GROUNDING</div>
+      <h1>Pick the right thing.<br><em>For the right reason.</em></h1>
+      <p>A small, inspectable sandbox for testing whether an instruction points to the intended object when distractors are in the scene.</p>
+      <div class="hero-meta"><span>01 / INTERACTIVE PRACTICE</span><span>02 / BENCHMARK</span><span>RULE-BASED · NO MODEL CLAIMS</span></div>
+    </section>
+    <section class="workspace">
+      <div class="section-head"><div><span class="eyebrow">01 / PRACTICE</span><h2>Can you ground the instruction?</h2></div><span class="step" id="stepLabel">SCENE 01 — 16</span></div>
+      <div class="practice-card">
+        <div class="instruction-row"><span class="instruction-icon">“ ”</span><div><span class="micro-label">ROBOT INSTRUCTION</span><p id="instruction"></p></div><button class="quiet-button" id="nextScene">New scene ↗</button></div>
+        <div class="scene" id="scene" aria-label="Pickable objects"></div>
+        <div class="practice-bottom"><div id="feedback" class="feedback" aria-live="polite">Choose the object the instruction names.</div><div class="button-row"><button class="secondary-button" id="checkPick" disabled>Check my pick</button><button class="primary-button" id="askRobot">Ask the baseline</button></div></div>
+      </div>
+      <div class="correction-panel" id="correctionPanel" hidden>
+        <div><span class="micro-label">HUMAN CORRECTION</span><h3>Teach a phrase, don’t hide the mistake.</h3><p>Save a phrase-to-object mapping for this browser session, then test it again.</p></div>
+        <div class="correction-controls"><label>Phrase<input id="phraseInput" placeholder="e.g. rubbish"></label><label>Means<select id="targetSelect"></select></label><button class="secondary-button" id="saveCorrection">Add mapping</button></div>
+        <div id="learnedList" class="learned-list"></div>
+      </div>
+    </section>
+    <section class="benchmark-section">
+      <div class="section-head"><div><span class="eyebrow">02 / EVALUATION</span><h2>Same scenes. Two policies.</h2></div><button class="secondary-button" id="runEval">Run 16-scene benchmark</button></div>
+      <p class="section-copy">The benchmark is a fixed, hand-written set of target/distractor scenes. “Baseline” matches canonical labels; “Grounded” also uses the explicit synonym table. These are rule-based checks, not robot trials or learned-model results.</p>
+      <div class="score-grid" id="scores"></div>
+      <div class="results-table-wrap"><table><thead><tr><th>#</th><th>Instruction</th><th>Target</th><th>Baseline</th><th>Grounded</th></tr></thead><tbody id="resultsBody"></tbody></table></div>
+    </section>
+    <section class="notes-grid">
+      <article class="note-card"><span class="eyebrow">WHAT THIS PROTOTYPE TESTS</span><h3>Words can point to the wrong thing.</h3><p>It demonstrates target-language matching in small scenes with distractors, and makes every prediction’s phrase rule inspectable.</p></article>
+      <article class="note-card note-accent"><span class="eyebrow">WHAT IT DOESN’T CLAIM</span><h3>No camera. No arm. No trained vision model.</h3><p>Objects and benchmark labels are synthetic. The simulator does not control hardware, measure grasping, or establish real-world accuracy or generalization.</p></article>
+    </section>
+    <footer><span>GROUNDPICK LAB</span><span>Inspectable rules · Synthetic benchmark · Local-only</span></footer>
+  </main>
+</div>
+<script type="module" src="app.mjs"></script>
+</body></html>
