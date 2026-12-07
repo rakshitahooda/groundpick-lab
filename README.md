@@ -41,3 +41,7 @@ node --test engine.test.mjs
 ## Scope and next step
 
 The scene illustrations and labels are synthetic. There is no camera, detector, robot arm, grasp planner, collected dataset, real-world trial, or learned model. A responsible next iteration would connect an actual perception model and robot/simulator, collect held-out scenes, log failure categories, and report independent trial counts before making performance claims.
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE) for details.
