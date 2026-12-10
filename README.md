@@ -1,5 +1,7 @@
 # GroundPick Lab
 
+[![Checks](https://github.com/rakshitahooda/groundpick-lab/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/rakshitahooda/groundpick-lab/actions/workflows/checks.yml)
+
 GroundPick Lab is an original, offline-first object-picking simulator inspired by language-grounding challenges in robotics. Explore a small synthetic scene, select the object named by an instruction, inspect a transparent baseline prediction, add a phrase-to-object correction for the current browser session, and compare two policies on a fixed synthetic benchmark.
 
 ## Run locally on Windows
@@ -41,6 +43,14 @@ node --test engine.test.mjs
 ## Scope and next step
 
 The scene illustrations and labels are synthetic. There is no camera, detector, robot arm, grasp planner, collected dataset, real-world trial, or learned model. A responsible next iteration would connect an actual perception model and robot/simulator, collect held-out scenes, log failure categories, and report independent trial counts before making performance claims.
+
+## Files
+
+- `index.html` - demo interface.
+- `app.mjs` - browser entry point.
+- `engine.mjs` - rule engine and the small explicit synonym table.
+- `engine.test.mjs` - Node tests for the engine and benchmark.
+- `styles.css` - page styles.
 
 ## License
 
