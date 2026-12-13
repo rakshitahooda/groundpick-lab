@@ -21,6 +21,17 @@ The app has no package-install step and needs no model download. It uses browser
 
 The server binds only to your own computer. This localhost address works on the computer running the server, not on another person's device or from Wabi's computer.
 
+## Run locally on macOS or Linux
+
+The same localhost rule applies: serve the folder with Python 3 and open the local address in a browser on this computer.
+
+```bash
+cd groundpick-lab
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open http://localhost:8000 in your browser. Leave the terminal open while using the demo; press Ctrl+C there to stop it. The command is the same on macOS and Linux; if `python3` is missing, install Python 3 from python.org or your package manager first.
+
 ## Use the demo
 
 Click an object to select it, then choose **Check my pick** for feedback or **Ask the baseline** to inspect the rule-based prediction. If the baseline misses a phrase, add a correction in the panel and rerun the benchmark.
@@ -37,6 +48,12 @@ Click an object to select it, then choose **Check my pick** for feedback or **As
 With Node.js installed, run this in PowerShell from the project folder:
 
 ```powershell
+node --test engine.test.mjs
+```
+
+On macOS or Linux the command is identical:
+
+```bash
 node --test engine.test.mjs
 ```
 
