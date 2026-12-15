@@ -49,17 +49,24 @@ function findMention(instruction, objects, aliases = {}) {
   const targetPhrase = match?.[1]?.trim() ?? '';
   if (!targetPhrase) return null;
   const candidates = [];
+  // Match whole words only: a plain substring search would read the
+  // word "captain" as the object id "cap".
+  const phraseAt = (phrase) => {
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`\\b${escaped}\\b`).exec(targetPhrase);
+    return match ? match.index : -1;
+  };
   for (const obj of objects) {
     for (const phrase of new Set([obj.label, obj.id])) {
       const p = norm(phrase);
-      const at = targetPhrase.indexOf(p);
-      if (p && at >= 0) candidates.push({ id: obj.id, phrase: p, at });
+      const at = p ? phraseAt(p) : -1;
+      if (at >= 0) candidates.push({ id: obj.id, phrase: p, at });
     }
   }
   for (const [phrase, id] of Object.entries(aliases)) {
     const p = norm(phrase);
-    const at = targetPhrase.indexOf(p);
-    if (p && at >= 0) candidates.push({ id, phrase: p, at });
+    const at = p ? phraseAt(p) : -1;
+    if (at >= 0) candidates.push({ id, phrase: p, at });
   }
   candidates.sort((a, b) => b.phrase.length - a.phrase.length || a.at - b.at);
   return candidates[0]?.id ?? null;

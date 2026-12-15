@@ -24,3 +24,15 @@ test('correction accepts a known target and normalizes phrase',()=>{
  assert.throws(()=>resolveCorrection('','paper'));
  assert.throws(()=>resolveCorrection('trash','unknown'));
 });
+
+test('a word that only contains an object id as a substring does not match',()=>{
+ const objects=['cap','mug'].map(id=>OBJECTS.find(o=>o.id===id));
+ assert.equal(predict('Pick the captain, not the mug.',objects,'grounded').chosenId,null);
+ assert.equal(predict('Pick the bottle cap, not the mug.',objects,'grounded').chosenId,'cap');
+ assert.equal(predict('Grab the cap beside the mug.',objects,'grounded').chosenId,'cap');
+});
+test('plural and compound lookalikes stay unmatched while the label still matches',()=>{
+ const objects=['sock','mug'].map(id=>OBJECTS.find(o=>o.id===id));
+ assert.equal(predict('Pick the stockroom print, not the mug.',objects,'grounded').chosenId,null);
+ assert.equal(predict('Pick the sock, not the mug.',objects,'grounded').chosenId,'sock');
+});
