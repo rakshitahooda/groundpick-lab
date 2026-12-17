@@ -36,3 +36,17 @@ test('plural and compound lookalikes stay unmatched while the label still matche
  assert.equal(predict('Pick the stockroom print, not the mug.',objects,'grounded').chosenId,null);
  assert.equal(predict('Pick the sock, not the mug.',objects,'grounded').chosenId,'sock');
 });
+
+test('an alias whose object is not in the scene does not win',()=>{
+ const objects=['sock','mug'].map(id=>OBJECTS.find(o=>o.id===id));
+ // 'garbage' aliases to paper, which is absent here: no phantom pick.
+ assert.equal(predict('Pick up the garbage; leave the sock alone.',objects,'grounded').chosenId,null);
+ // A learned alias for a present object still resolves.
+ assert.equal(predict('Pick up the rubbish; leave the sock alone.',objects,'grounded',{rubbish:'mug'}).chosenId,'mug');
+});
+test('unknown modes are rejected instead of silently behaving like baseline',()=>{
+ const objects=[OBJECTS.find(o=>o.id==='sock')];
+ assert.throws(()=>predict('Pick the sock.',objects,'fancy'),/Unknown mode/);
+ assert.throws(()=>evaluate('fancy'),/Unknown mode/);
+ assert.equal(predict('Pick the sock.',objects).chosenId,'sock');
+});
