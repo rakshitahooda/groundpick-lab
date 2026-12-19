@@ -50,3 +50,14 @@ test('unknown modes are rejected instead of silently behaving like baseline',()=
  assert.throws(()=>evaluate('fancy'),/Unknown mode/);
  assert.equal(predict('Pick the sock.',objects).chosenId,'sock');
 });
+
+test('wrong-typed inputs get clear errors instead of crashing in normalization',()=>{
+ const objects=[OBJECTS.find(o=>o.id==='sock')];
+ assert.throws(()=>predict(42,objects),/Instruction must be a string/);
+ assert.throws(()=>predict('Pick the sock.',null),/Objects must be an array/);
+ assert.throws(()=>predict('Pick the sock.',[{ id: 'sock' }]),/string id and label/);
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',null),/Learned aliases must be an object/);
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',['rubbish']),/Learned aliases must be an object/);
+ assert.throws(()=>resolveCorrection(42,'paper'),/Enter a phrase/);
+ assert.throws(()=>resolveCorrection(null,'paper'),/Enter a phrase/);
+});

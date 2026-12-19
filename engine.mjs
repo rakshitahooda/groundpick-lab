@@ -76,6 +76,16 @@ function findMention(instruction, objects, aliases = {}) {
 }
 
 export function predict(instruction, objects, mode = 'grounded', learnedAliases = {}) {
+  if (typeof instruction !== 'string') throw new Error('Instruction must be a string.');
+  if (!Array.isArray(objects)) throw new Error('Objects must be an array of scene objects.');
+  for (const obj of objects) {
+    if (!obj || typeof obj.id !== 'string' || typeof obj.label !== 'string') {
+      throw new Error('Each scene object must have string id and label values.');
+    }
+  }
+  if (!learnedAliases || typeof learnedAliases !== 'object' || Array.isArray(learnedAliases)) {
+    throw new Error('Learned aliases must be an object mapping phrases to object ids.');
+  }
   if (mode !== 'baseline' && mode !== 'grounded') throw new Error(`Unknown mode: ${mode}. Use 'baseline' or 'grounded'.`);
   const aliases = mode === 'grounded' ? { ...ALIASES, ...learnedAliases } : learnedAliases;
   const chosenId = findMention(instruction, objects, aliases);
@@ -99,6 +109,7 @@ export function evaluate(mode = 'grounded', learnedAliases = {}) {
 }
 
 export function resolveCorrection(phrase, targetId) {
+  if (typeof phrase !== 'string') throw new Error('Enter a phrase and choose a known object.');
   const clean = norm(phrase);
   if (!clean || !OBJECTS.some(o => o.id === targetId)) throw new Error('Enter a phrase and choose a known object.');
   return [clean, targetId];
