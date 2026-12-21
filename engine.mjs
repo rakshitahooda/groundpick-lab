@@ -82,6 +82,9 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
     if (!obj || typeof obj.id !== 'string' || typeof obj.label !== 'string') {
       throw new Error('Each scene object must have string id and label values.');
     }
+    if (obj.traits !== undefined && (!Array.isArray(obj.traits) || obj.traits.some((t) => typeof t !== 'string'))) {
+      throw new Error('Each scene object traits must be an array of strings when present.');
+    }
   }
   if (!learnedAliases || typeof learnedAliases !== 'object' || Array.isArray(learnedAliases)) {
     throw new Error('Learned aliases must be an object mapping phrases to object ids.');
@@ -90,9 +93,10 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
   const aliases = mode === 'grounded' ? { ...ALIASES, ...learnedAliases } : learnedAliases;
   const chosenId = findMention(instruction, objects, aliases);
   const chosen = objects.find(o => o.id === chosenId);
+  const traitText = chosen && Array.isArray(chosen.traits) ? chosen.traits.join(', ') : '';
   return {
     chosenId,
-    explanation: chosen ? `${mode === 'baseline' ? 'Label match' : 'Grounded phrase match'}: “${chosen.label}” (${chosen.traits.join(', ')}).` : 'No supported object phrase found; ask for clarification.',
+    explanation: chosen ? `${mode === 'baseline' ? 'Label match' : 'Grounded phrase match'}: “${chosen.label}”${traitText ? ` (${traitText})` : ''}.` : 'No supported object phrase found; ask for clarification.',
   };
 }
 

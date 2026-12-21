@@ -61,3 +61,12 @@ test('wrong-typed inputs get clear errors instead of crashing in normalization',
  assert.throws(()=>resolveCorrection(42,'paper'),/Enter a phrase/);
  assert.throws(()=>resolveCorrection(null,'paper'),/Enter a phrase/);
 });
+
+test('scene objects may omit traits, and bad traits are rejected clearly',()=>{
+ const bare=[{id:'sock',label:'sock'}];
+ const result=predict('Pick the sock.',bare,'grounded');
+ assert.equal(result.chosenId,'sock');
+ assert.match(result.explanation,/sock/);
+ assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'sock',traits:'fabric'}]),/traits must be an array of strings/);
+ assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'sock',traits:[42]}]),/traits must be an array of strings/);
+});
