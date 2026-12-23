@@ -78,10 +78,15 @@ function findMention(instruction, objects, aliases = {}) {
 export function predict(instruction, objects, mode = 'grounded', learnedAliases = {}) {
   if (typeof instruction !== 'string') throw new Error('Instruction must be a string.');
   if (!Array.isArray(objects)) throw new Error('Objects must be an array of scene objects.');
+  const seenIds = new Set();
   for (const obj of objects) {
-    if (!obj || typeof obj.id !== 'string' || typeof obj.label !== 'string') {
-      throw new Error('Each scene object must have string id and label values.');
+    if (!obj || typeof obj.id !== 'string' || !obj.id.trim() || typeof obj.label !== 'string' || !obj.label.trim()) {
+      throw new Error('Each scene object must have nonempty string id and label values.');
     }
+    if (seenIds.has(obj.id)) {
+      throw new Error(`Duplicate scene object id: ${obj.id}.`);
+    }
+    seenIds.add(obj.id);
     if (obj.traits !== undefined && (!Array.isArray(obj.traits) || obj.traits.some((t) => typeof t !== 'string'))) {
       throw new Error('Each scene object traits must be an array of strings when present.');
     }

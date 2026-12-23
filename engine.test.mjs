@@ -70,3 +70,13 @@ test('scene objects may omit traits, and bad traits are rejected clearly',()=>{
  assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'sock',traits:'fabric'}]),/traits must be an array of strings/);
  assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'sock',traits:[42]}]),/traits must be an array of strings/);
 });
+
+test('blank or duplicate scene object ids and labels are rejected',()=>{
+ const sock={id:'sock',label:'sock'};
+ assert.throws(()=>predict('Pick the sock.',[{id:'',label:'sock'}]),/nonempty string id and label/);
+ assert.throws(()=>predict('Pick the sock.',[{id:'  ',label:'sock'}]),/nonempty string id and label/);
+ assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:''}]),/nonempty string id and label/);
+ assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'  '}]),/nonempty string id and label/);
+ assert.throws(()=>predict('Pick the sock.',[sock,{id:'sock',label:'another sock'}]),/Duplicate scene object id/);
+ assert.equal(predict('Pick the sock.',[sock]).chosenId,'sock');
+});
