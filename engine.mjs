@@ -94,6 +94,11 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
   if (!learnedAliases || typeof learnedAliases !== 'object' || Array.isArray(learnedAliases)) {
     throw new Error('Learned aliases must be an object mapping phrases to object ids.');
   }
+  for (const [phrase, targetId] of Object.entries(learnedAliases)) {
+    if (!norm(phrase) || typeof targetId !== 'string' || !targetId.trim()) {
+      throw new Error('Learned aliases must map nonempty phrases to nonempty object id strings.');
+    }
+  }
   if (mode !== 'baseline' && mode !== 'grounded') throw new Error(`Unknown mode: ${mode}. Use 'baseline' or 'grounded'.`);
   const aliases = mode === 'grounded' ? { ...ALIASES, ...learnedAliases } : learnedAliases;
   const chosenId = findMention(instruction, objects, aliases);

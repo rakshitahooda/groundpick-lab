@@ -71,6 +71,16 @@ test('scene objects may omit traits, and bad traits are rejected clearly',()=>{
  assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'sock',traits:[42]}]),/traits must be an array of strings/);
 });
 
+test('learned alias entries must map nonempty phrases to nonempty id strings',()=>{
+ const objects=[OBJECTS.find(o=>o.id==='sock')];
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',{rubbish:42}),/map nonempty phrases/);
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',{rubbish:''}),/map nonempty phrases/);
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',{rubbish:'  '}),/map nonempty phrases/);
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',{'':'sock'}),/map nonempty phrases/);
+ assert.throws(()=>predict('Pick the sock.',objects,'grounded',{'!!!':'sock'}),/map nonempty phrases/);
+ assert.equal(predict('Pick up the rubbish.',objects,'grounded',{rubbish:'sock'}).chosenId,'sock');
+});
+
 test('blank or duplicate scene object ids and labels are rejected',()=>{
  const sock={id:'sock',label:'sock'};
  assert.throws(()=>predict('Pick the sock.',[{id:'',label:'sock'}]),/nonempty string id and label/);
