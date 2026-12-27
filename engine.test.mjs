@@ -88,5 +88,7 @@ test('blank or duplicate scene object ids and labels are rejected',()=>{
  assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:''}]),/nonempty string id and label/);
  assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'  '}]),/nonempty string id and label/);
  assert.throws(()=>predict('Pick the sock.',[sock,{id:'sock',label:'another sock'}]),/Duplicate scene object id/);
+ assert.throws(()=>predict('Pick the sock.',[sock,{id:'other-sock',label:'sock'}]),/Duplicate scene object label/);
+ assert.throws(()=>predict('Pick the sock.',[sock,{id:'other-sock',label:' SOCK '}]),/Duplicate scene object label/);
  assert.equal(predict('Pick the sock.',[sock]).chosenId,'sock');
 });

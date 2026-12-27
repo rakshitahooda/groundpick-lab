@@ -79,6 +79,7 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
   if (typeof instruction !== 'string') throw new Error('Instruction must be a string.');
   if (!Array.isArray(objects)) throw new Error('Objects must be an array of scene objects.');
   const seenIds = new Set();
+  const seenLabels = new Set();
   for (const obj of objects) {
     if (!obj || typeof obj.id !== 'string' || !obj.id.trim() || typeof obj.label !== 'string' || !obj.label.trim()) {
       throw new Error('Each scene object must have nonempty string id and label values.');
@@ -87,6 +88,11 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
       throw new Error(`Duplicate scene object id: ${obj.id}.`);
     }
     seenIds.add(obj.id);
+    const normalizedLabel = norm(obj.label);
+    if (seenLabels.has(normalizedLabel)) {
+      throw new Error(`Duplicate scene object label: ${obj.label}.`);
+    }
+    seenLabels.add(normalizedLabel);
     if (obj.traits !== undefined && (!Array.isArray(obj.traits) || obj.traits.some((t) => typeof t !== 'string'))) {
       throw new Error('Each scene object traits must be an array of strings when present.');
     }
