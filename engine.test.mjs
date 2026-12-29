@@ -92,3 +92,11 @@ test('blank or duplicate scene object ids and labels are rejected',()=>{
  assert.throws(()=>predict('Pick the sock.',[sock,{id:'other-sock',label:' SOCK '}]),/Duplicate scene object label/);
  assert.equal(predict('Pick the sock.',[sock]).chosenId,'sock');
 });
+
+test('learned alias phrases that normalize to the same phrase must not conflict',()=>{
+ const objects=[OBJECTS.find(o=>o.id==='sock'),OBJECTS.find(o=>o.id==='mug')];
+ assert.throws(()=>predict('Pick up the rubbish.',objects,'grounded',{Rubbish:'sock','rubbish!':'mug'}),/Conflicting learned alias/);
+ assert.throws(()=>evaluate('grounded',{Rubbish:'sock','rubbish!':'mug'}),/Conflicting learned alias/);
+ // Same normalized phrase, same target: a harmless restatement.
+ assert.equal(predict('Pick up the rubbish.',objects,'grounded',{Rubbish:'sock','rubbish!':'sock'}).chosenId,'sock');
+});

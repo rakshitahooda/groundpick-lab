@@ -100,10 +100,18 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
   if (!learnedAliases || typeof learnedAliases !== 'object' || Array.isArray(learnedAliases)) {
     throw new Error('Learned aliases must be an object mapping phrases to object ids.');
   }
+  const seenAliasPhrases = new Map();
   for (const [phrase, targetId] of Object.entries(learnedAliases)) {
     if (!norm(phrase) || typeof targetId !== 'string' || !targetId.trim()) {
       throw new Error('Learned aliases must map nonempty phrases to nonempty object id strings.');
     }
+    // Two spellings of one normalized phrase must not quietly point at
+    // different objects: which one won would depend on key order alone.
+    const normalizedPhrase = norm(phrase);
+    if (seenAliasPhrases.has(normalizedPhrase) && seenAliasPhrases.get(normalizedPhrase) !== targetId) {
+      throw new Error(`Conflicting learned alias phrase: ${normalizedPhrase}.`);
+    }
+    seenAliasPhrases.set(normalizedPhrase, targetId);
   }
   if (mode !== 'baseline' && mode !== 'grounded') throw new Error(`Unknown mode: ${mode}. Use 'baseline' or 'grounded'.`);
   const aliases = mode === 'grounded' ? { ...ALIASES, ...learnedAliases } : learnedAliases;
