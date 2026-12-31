@@ -79,6 +79,7 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
   if (typeof instruction !== 'string') throw new Error('Instruction must be a string.');
   if (!Array.isArray(objects)) throw new Error('Objects must be an array of scene objects.');
   const seenIds = new Set();
+  const seenNormalizedIds = new Set();
   const seenLabels = new Set();
   for (const obj of objects) {
     if (!obj || typeof obj.id !== 'string' || !obj.id.trim() || typeof obj.label !== 'string' || !obj.label.trim()) {
@@ -88,6 +89,14 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
       throw new Error(`Duplicate scene object id: ${obj.id}.`);
     }
     seenIds.add(obj.id);
+    // Ids are also matched as phrases after normalization, so two different
+    // ids that normalize to one phrase (water-bottle vs water bottle) would
+    // make the winner depend on scene order alone.
+    const normalizedId = norm(obj.id);
+    if (seenNormalizedIds.has(normalizedId)) {
+      throw new Error(`Duplicate scene object id: ${obj.id}.`);
+    }
+    seenNormalizedIds.add(normalizedId);
     const normalizedLabel = norm(obj.label);
     if (seenLabels.has(normalizedLabel)) {
       throw new Error(`Duplicate scene object label: ${obj.label}.`);

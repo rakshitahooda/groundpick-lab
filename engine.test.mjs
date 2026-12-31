@@ -100,3 +100,11 @@ test('learned alias phrases that normalize to the same phrase must not conflict'
  // Same normalized phrase, same target: a harmless restatement.
  assert.equal(predict('Pick up the rubbish.',objects,'grounded',{Rubbish:'sock','rubbish!':'sock'}).chosenId,'sock');
 });
+
+test('scene object ids that normalize to the same phrase are rejected',()=>{
+ const objects=[{id:'water-bottle',label:'flask A'},{id:'water bottle',label:'flask B'}];
+ assert.throws(()=>predict('Pick the water bottle.',objects,'grounded'),/Duplicate scene object id/);
+ assert.throws(()=>predict('Pick the sock.',[{id:'sock',label:'sock'},{id:'Sock!',label:'other sock'}]),/Duplicate scene object id/);
+ // Unrelated ids that stay distinct after normalization still work.
+ assert.equal(predict('Pick the water bottle.',[{id:'water-bottle',label:'water bottle'}],'grounded').chosenId,'water-bottle');
+});
