@@ -89,15 +89,20 @@ export function predict(instruction, objects, mode = 'grounded', learnedAliases 
       throw new Error(`Duplicate scene object id: ${obj.id}.`);
     }
     seenIds.add(obj.id);
+    // Ids and labels are matched as normalized phrases, so a value with
+    // no letter or digit left after normalization could never be picked.
+    const normalizedId = norm(obj.id);
+    const normalizedLabel = norm(obj.label);
+    if (!normalizedId || !normalizedLabel) {
+      throw new Error('Each scene object id and label must contain at least one letter or digit.');
+    }
     // Ids are also matched as phrases after normalization, so two different
     // ids that normalize to one phrase (water-bottle vs water bottle) would
     // make the winner depend on scene order alone.
-    const normalizedId = norm(obj.id);
     if (seenNormalizedIds.has(normalizedId)) {
       throw new Error(`Duplicate scene object id: ${obj.id}.`);
     }
     seenNormalizedIds.add(normalizedId);
-    const normalizedLabel = norm(obj.label);
     if (seenLabels.has(normalizedLabel)) {
       throw new Error(`Duplicate scene object label: ${obj.label}.`);
     }
